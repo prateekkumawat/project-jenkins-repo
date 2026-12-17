@@ -21,7 +21,7 @@ pipeline {
         stage('Deploy'){
             steps {
                 sh '''
-                    cp -rvf $WORKSPACE/axva-project/* /var/www/html/ 
+                    sudo cp -rvf $WORKSPACE/axva-project/* /var/www/html/ 
                     echo "Deployment completed successfully!"
                     sudo systemctl restart nginx
                 '''
