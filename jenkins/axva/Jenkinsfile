@@ -1,0 +1,31 @@
+pipeline {
+    agent {
+        label 'agent1'
+    }
+
+    parameters {
+        string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'stage', 'prod'], description: 'Deployment environment')
+        booleanParam(name: 'TOGGLE', defaultValue: true, description: 'Toggle this value')
+        password(name: 'PASSWORD', defaultValue: 'SECRET', description: 'Enter a password')
+    }
+
+    stages {
+        stage('AppCodeCheckout') {
+            steps {
+                 git url: 'https://github.com/prateekkumawat/project-jenkins-repo.git', branch: "${params.BRANCH_NAME}", 
+                    credentialsId: 'gittoken'
+            }
+        }
+
+        stage('Deploy'){
+            steps {
+                sh '''
+                    cp -rvf $WORKSPACE/axva/* /var/www/html/ 
+                    echo "Deployment completed successfully!"
+                    sudo systemctl restart nginx
+                '''
+            }
+        }
+    }   
+}
