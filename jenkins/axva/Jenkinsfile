@@ -29,8 +29,10 @@ pipeline {
                     '''
                 } 
                 else if ("${params.ENVIRONMENT}" == "s3") {
+                    sh '''
                     sudo cp -rvf $WORKSPACE/axva-project/* aws s3://teesf/ --recursive
                     echo "Deploying to S3 Environment"
+                    '''
                 } 
                 else {
                     error "Unknown environment: ${params.ENVIRONMENT} or deployment failed"
