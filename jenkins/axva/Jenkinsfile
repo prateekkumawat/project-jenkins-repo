@@ -5,7 +5,7 @@ pipeline {
 
     parameters {
         string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
-        choice(name: 'ENVIRONMENT', choices: ['dev', 'stage', 'prod'], description: 'Deployment environment')
+        choice(name: 'ENVIRONMENT', choices: ['dev', 's3'], description: 'Deployment environment')
         booleanParam(name: 'TOGGLE', defaultValue: true, description: 'Toggle this value')
         password(name: 'PASSWORD', defaultValue: 'SECRET', description: 'Enter a password')
     }
@@ -20,11 +20,21 @@ pipeline {
 
         stage('Deploy'){
             steps {
-                sh '''
+                if ("${params.ENVIRONMENT}" == "dev") {
+                    sh '''
                     sudo cp -rvf $WORKSPACE/axva-project/* /var/www/html/ 
                     echo "Deployment completed successfully!"
                     sudo systemctl restart nginx
-                '''
+                    echo "Deploying to Development Environment"
+                    '''
+                } 
+                else if ("${params.ENVIRONMENT}" == "s3") {
+                    sudo cp -rvf $WORKSPACE/axva-project/* aws s3://teesf/ --recursive
+                    echo "Deploying to S3 Environment"
+                } 
+                else {
+                    error "Unknown environment: ${params.ENVIRONMENT} or deployment failed"
+                }                
             }
         }
 
