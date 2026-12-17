@@ -20,6 +20,7 @@ pipeline {
 
         stage('Deploy'){
             steps {
+              script {
                 if ("${params.ENVIRONMENT}" == "dev") {
                     sh '''
                     sudo cp -rvf $WORKSPACE/axva-project/* /var/www/html/ 
@@ -36,7 +37,8 @@ pipeline {
                 } 
                 else {
                     error "Unknown environment: ${params.ENVIRONMENT} or deployment failed"
-                }                
+                }   
+              }               
             }
         }
 
