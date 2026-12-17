@@ -1498,6 +1498,169 @@ body {
   }
 }
 
+/* White theme */
+:root {
+  --bg: #f7f9fb;
+  --bg-2: #ffffff;
+  --panel: rgba(255, 255, 255, 0.96);
+  --panel-soft: rgba(248, 251, 253, 0.96);
+  --panel-alt: rgba(255, 255, 255, 0.96);
+  --line: rgba(31, 77, 104, 0.12);
+  --line-strong: rgba(31, 143, 255, 0.28);
+  --navy: #102a43;
+  --muted: #60788a;
+  --shadow: 0 20px 50px rgba(27, 62, 86, 0.12);
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(86, 182, 255, 0.10), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(126, 231, 255, 0.10), transparent 26%),
+    #f7f9fb;
+  color: var(--navy);
+}
+
+.topbar,
+.site-header,
+.site-footer {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--muted);
+}
+
+.topbar {
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 28px rgba(27, 62, 86, 0.06);
+}
+
+.header-nav a,
+.brand-copy strong,
+.footer-links ul,
+.footer-bottom,
+.site-footer p,
+.footer-column a,
+.footer-column li,
+.footer-bottom a {
+  color: var(--muted);
+}
+
+.header-nav a:hover,
+.footer-column a:hover,
+.footer-email:hover,
+.footer-bottom a:hover {
+  color: var(--blue-strong);
+}
+
+.hero-copy h1 span {
+  color: var(--blue-strong);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.hero-image-shell {
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.hero-image-shell::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(31, 143, 255, 0.06));
+}
+
+.floating-card,
+.stats-grid,
+.trust-strip-inner,
+.product-card,
+.feature-item,
+.industry-card,
+.process-card,
+.contact-form {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--line);
+  box-shadow: 0 14px 34px rgba(27, 62, 86, 0.10);
+}
+
+.floating-card strong,
+.stats-grid strong,
+.trust-intro,
+.footer-column h4,
+.footer-contact h4,
+.footer-links h4 {
+  color: var(--navy);
+}
+
+.floating-card small,
+.stats-grid span,
+.trust-point,
+.field-group label,
+.form-note {
+  color: var(--muted);
+}
+
+.badge {
+  color: #1877b8;
+  background: rgba(86, 182, 255, 0.12);
+}
+
+.alt-bg,
+.section {
+  border-color: var(--line);
+}
+
+.alt-bg {
+  background: #eef4f8;
+}
+
+.product-image {
+  background: #edf3f7;
+}
+
+.product-image::after {
+  background: linear-gradient(transparent, rgba(31, 77, 104, 0.05));
+}
+
+.cta-inner {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(86, 182, 255, 0.16), transparent 48%),
+    linear-gradient(135deg, #ffffff 0%, #edf5fa 100%);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.cta-copy h2,
+.cta-copy p,
+.field-group label,
+.form-note {
+  color: var(--navy);
+}
+
+.cta-copy p {
+  color: var(--muted);
+}
+
+.contact-form {
+  border-color: var(--line);
+  backdrop-filter: none;
+}
+
+.field-group input {
+  background: #ffffff;
+  border: 1px solid rgba(31, 77, 104, 0.16);
+  color: var(--navy);
+}
+
+.field-group input::placeholder {
+  color: #8396a5;
+}
+
+.footer-badges span {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
