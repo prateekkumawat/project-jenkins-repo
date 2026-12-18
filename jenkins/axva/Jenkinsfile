@@ -3,7 +3,7 @@ pipeline {
         label 'agent1'
     }
 
-    enviorment {
+    environment {
         SCANNER_HOME = tool 'sonar-scanner'
     }
     parameters {
