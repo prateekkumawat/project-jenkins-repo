@@ -3,6 +3,9 @@ pipeline {
         label 'agent1'
     }
 
+    enviorment {
+        SCANNER_HOME = tool 'sonar-scanner'
+    }
     parameters {
         string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
         choice(name: 'ENVIRONMENT', choices: ['dev', 's3'], description: 'Deployment environment')
@@ -15,6 +18,27 @@ pipeline {
             steps {
                  git url: 'https://github.com/prateekkumawat/project-jenkins-repo.git', branch: "${params.BRANCH_NAME}", 
                     credentialsId: 'gittoken'
+            }
+        }
+ 
+         stage ("Sonar Analysis"){
+            steps{
+                dir('axva-project/'){
+                    withSonarQubeEnv('sonar-server') {
+                       sh ''' 
+                        $SCANNER_HOME/bin/sonar-scanner \
+                        -Dsonar.projectKey=project-jenkins-repo \
+                        -Dsonar.projectName=project-jenkins-repo  '''
+                    }
+                }             
+            }
+        }
+
+        stage("Sonar QualityGate"){
+            steps{
+                script {
+                  waitForQualityGate abortPipeline: false, credentialsId: 'sonar-token' 
+                }
             }
         }
 
