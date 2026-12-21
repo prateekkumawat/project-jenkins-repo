@@ -22,32 +22,28 @@ pipeline {
         }
  
          stage ("Sonar Analysis") {
+            when {
+                expression { params.SONAR }
+            }
             steps {
                 dir('corui-react-apps/') {
-                    if ("${params.SONAR}" == "true") {
-                        withSonarQubeEnv('sonar-server') {
-                           sh ''' 
-                            $SCANNER_HOME/bin/sonar-scanner \
-                            -Dsonar.projectKey=project-jenkins-repo \
-                            -Dsonar.projectName=project-jenkins-repo  '''
-                        }
-                    }    
-                    else {
-                        echo "Sonar Qube Analysis is skipped as per the parameter."
+                    withSonarQubeEnv('sonar-server') {
+                        sh ''' 
+                        $SCANNER_HOME/bin/sonar-scanner \
+                        -Dsonar.projectKey=project-jenkins-repo \
+                        -Dsonar.projectName=project-jenkins-repo  '''
                     }
-                    
-                }         
+                }                  
             }
         }
 
         stage("Sonar QualityGate"){
+            when {
+                expression { params.SONAR }
+            }
             steps{
                 script {
-                    if ("${params.SONAR}" == "true") {
-                        waitForQualityGate abortPipeline: false, credentialsId: 'sonar-token' 
-                    } else {
-                        echo "Skipping Sonar Quality Gate check as Sonar Analysis was skipped."
-                    } 
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonar-token'  
                 }
             }
         }
@@ -64,30 +60,27 @@ pipeline {
         }  
 
         stage('Deploy'){
+             when {
+                expression { params.DEPLOYMENT }
+            }
             steps {
-              script {
-                    if  ("${params.DEPLOYMENT}" == "true") {
-                        echo "Deployment stage is enabled."
-                        if ("${params.ENVIRONMENT}" == "dev") {
-                            sh '''
-                            sudo cp -rvf $WORKSPACE/corui-react-apps/dist/* /var/www/html/ 
-                            echo "Deployment completed successfully!"
-                            sudo systemctl restart nginx
-                            echo "Deploying to Development Environment"
-                            '''
-                        } 
-                        else if ("${params.ENVIRONMENT}" == "s3") {
-                            sh '''
-                            sudo aws s3 cp "$WORKSPACE/corui-react-apps/dist/" s3://teesf/ --recursive
-                            echo "Deploying to S3 Environment"
-                            '''
-                        } 
-                        else {
-                            error "Unknown environment: ${params.ENVIRONMENT} or deployment failed"
-                        }
+                script {
+                    if ("${params.ENVIRONMENT}" == "dev") {
+                        sh '''
+                        sudo cp -rvf $WORKSPACE/corui-react-apps/dist/* /var/www/html/ 
+                        echo "Deployment completed successfully!"
+                        sudo systemctl restart nginx
+                        echo "Deploying to Development Environment"
+                        '''
+                    } 
+                    else if ("${params.ENVIRONMENT}" == "s3") {
+                        sh '''
+                        sudo aws s3 cp "$WORKSPACE/corui-react-apps/dist/" s3://teesf/ --recursive
+                        echo "Deploying to S3 Environment"
+                        '''
                     } 
                     else {
-                        echo "Deployment stage is skipped as per the parameter."           
+                        error "Unknown environment: ${params.ENVIRONMENT} or deployment failed"
                     }
                 }                  
             }
