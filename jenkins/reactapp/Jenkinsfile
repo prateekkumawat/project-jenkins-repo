@@ -30,8 +30,8 @@ pipeline {
                     withSonarQubeEnv('sonar-server') {
                         sh ''' 
                         $SCANNER_HOME/bin/sonar-scanner \
-                        -Dsonar.projectKey=project-jenkins-repo \
-                        -Dsonar.projectName=project-jenkins-repo  '''
+                        -Dsonar.projectKey=corui-react-apps \
+                        -Dsonar.projectName=corui-react-apps  '''
                     }
                 }                  
             }
