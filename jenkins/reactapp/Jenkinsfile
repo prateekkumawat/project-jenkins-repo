@@ -67,7 +67,7 @@ pipeline {
                 script {
                     if ("${params.ENVIRONMENT}" == "dev") {
                         sh '''
-                        sudo cp -rvf $WORKSPACE/corui-react-apps/dist/* /var/www/html/ 
+                        sudo cp -rvf $WORKSPACE/corui-react-apps/build/* /var/www/html/ 
                         echo "Deployment completed successfully!"
                         sudo systemctl restart nginx
                         echo "Deploying to Development Environment"
@@ -75,7 +75,7 @@ pipeline {
                     } 
                     else if ("${params.ENVIRONMENT}" == "s3") {
                         sh '''
-                        sudo aws s3 cp "$WORKSPACE/corui-react-apps/dist/" s3://teesf/ --recursive
+                        sudo aws s3 cp "$WORKSPACE/coreui-react-apps/build/" s3://teesf/ --recursive
                         echo "Deploying to S3 Environment"
                         '''
                     } 
