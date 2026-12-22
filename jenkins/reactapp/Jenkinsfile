@@ -54,7 +54,7 @@ pipeline {
             steps {
                 dir('corui-react-apps/') {
                     sh '''
-                      docker build -t prateekkumawat/batch830:corui-react-${GIT_COMMIT_ID} .
+                      docker build -t prateekkumawat/batch830:corui-react-${BUILD_NUMBER} .
                     '''
                 }
             }
