@@ -10,6 +10,8 @@ pipeline {
         string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
         booleanParam(name: 'SONAR', defaultValue: true, description: 'Sonar Qube Analysis Check')
         booleanParam(name: 'DEPLOYMENT', defaultValue: false, description: 'Deployment Check')
+        booleanParam(name: 'SCAN', defaultValue: false, description: 'Trivy Image Scan')
+        booleanParam(name: 'HUB', defaultValue: false, description: 'Docker hub Image Push')
         choice(name: 'ENVIRONMENT', choices: ['dev', 's3'], description: 'Deployment environment')
     }
 
@@ -48,42 +50,48 @@ pipeline {
             }
         }
 
-        stage ('Node Build') {
+        stage ('Build Container Image') {
             steps {
                 dir('corui-react-apps/') {
                     sh '''
-                    npm install
-                    npm run build
+                      docker build -t prateekkumawat/batch830:corui-react-${GIT_COMMIT_ID}
                     '''
                 }
             }
         }  
 
-        stage('Deploy'){
-             when {
-                expression { params.DEPLOYMENT }
+        stage ('ScanImage') {
+            when {
+                expression { params.SCAN }
             }
             steps {
-                script {
-                    if ("${params.ENVIRONMENT}" == "dev") {
-                        sh '''
-                        sudo cp -rvf $WORKSPACE/corui-react-apps/build/* /var/www/html/ 
-                        echo "Deployment completed successfully!"
-                        sudo systemctl restart nginx
-                        echo "Deploying to Development Environment"
-                        '''
-                    } 
-                    else if ("${params.ENVIRONMENT}" == "s3") {
-                        sh '''
-                        sudo aws s3 cp "$WORKSPACE/corui-react-apps/build/" s3://teesf/ --recursive
-                        echo "Deploying to S3 Environment"
-                        '''
-                    } 
-                    else {
-                        error "Unknown environment: ${params.ENVIRONMENT} or deployment failed"
-                    }
-                }                  
+                sh '''
+                  trivy image prateekkumawat/batch830:corui-react-${GIT_COMMIT_ID} >> /tmp/image.txt
+                '''  
             }
+        }
+
+        stage('PushImage hub') {
+            when {
+                expression { params.SCAN }
+            }
+            steps { 
+                steps {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'docker-creds',
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_PASS'
+                        )
+                    ]){
+                        sh '''
+                           echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                           docker push prateekkumawat/batch830:corui-react-${GIT_COMMIT_ID}
+                           echo "Docker Image Pushed in Docker hub Account"
+                        '''
+                    } 
+                }
+            }    
         }
 
         stage("Notification") {
@@ -113,6 +121,5 @@ pipeline {
                 }
             }
         }        
-
     }   
 }
