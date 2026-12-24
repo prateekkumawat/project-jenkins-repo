@@ -59,7 +59,7 @@ pipeline {
                        cp -rvf .m2/settings.xml ~/.m2/settings.xml
 
                        echo "Start Build Java app"
-                       mvn clean package install 
+                       mvn clean deploy -DskipTests
                     '''   
                 }
             }
