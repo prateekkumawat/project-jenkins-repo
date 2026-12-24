@@ -55,6 +55,7 @@ pipeline {
                 dir('studentapp/'){
                     sh '''
                        echo "setup maven creds in home path " 
+                       sudo mkdir -p ~/.m2 
                        sudo cp -rvf .m2/settings.xml ~/.m2/settings.xml
 
                        echo "Start Build Java app"
