@@ -1,0 +1,105 @@
+pipeline {
+    agent {
+        label 'agent1'
+    }
+
+    environment {
+        SCANNER_HOME = tool 'sonar-scanner'
+    }
+    parameters {
+        string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
+        booleanParam(name: 'SONAR', defaultValue: false, description: 'Sonar Qube Analysis Check')
+        booleanParam(name: 'DEPLOYMENT', defaultValue: false, description: 'Deployment Check')
+        booleanParam(name: 'SCAN', defaultValue: false, description: 'Trivy Image Scan')
+        booleanParam(name: 'HUB', defaultValue: false, description: 'Docker hub Image Push')
+        choice(name: 'ENVIRONMENT', choices: ['dev', 's3'], description: 'Deployment environment')
+    }
+
+    stages {
+        stage('AppCodeCheckout') {
+            steps {
+                 git url: 'https://github.com/prateekkumawat/project-jenkins-repo.git', branch: "${params.BRANCH_NAME}", 
+                    credentialsId: 'gittoken'
+            }
+        }
+ 
+         stage ("Sonar Analysis") {
+            when {
+                expression { params.SONAR }
+            }
+            steps {
+                dir('studentapp/') {
+                    withSonarQubeEnv('sonar-server') {
+                        sh ''' 
+                        $SCANNER_HOME/bin/sonar-scanner \
+                        -Dsonar.projectKey=studentapp \
+                        -Dsonar.projectName=studentapp  '''
+                    }
+                }                  
+            }
+        }
+
+        stage("Sonar QualityGate"){
+            when {
+                expression { params.SONAR }
+            }
+            steps{
+                script {
+                    waitForQualityGate abortPipeline: false, credentialsId: 'sonar-token'  
+                }
+            }
+        }
+
+        stage("BuildApp") { 
+            steps{
+                dir('studentapp/'){
+                    sh '''
+                       echo "setup maven creds in home path " 
+                       sudo cp -rvf .m2/settings.xml ~/.m2/settings.xml
+
+                       echo "Start Build Java app"
+                       mvn clean package install 
+                    '''   
+                }
+            }
+        }        
+        stage ('ScanImage') {
+            when {
+                expression { params.SCAN }
+            }
+            steps {
+                sh '''
+                  trivy imag e prateekkumawat/batch830:corui-react-${GIT_COMMIT_ID} >> /tmp/image.txt
+                '''  
+            }
+        }
+
+        stage("Notification") {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'TEAMS_WEBHOOK', variable: 'WEBHOOK_URL')]) {
+                        sh """
+                        curl -H 'Content-Type: application/json' \
+                        -d '{
+                        "@type": "MessageCard",
+                        "@context": "http://schema.org/extensions",
+                        "summary": "Jenkins Build",
+                        "themeColor": "00FF00",
+                        "title": "Jenkins Job: ${env.JOB_NAME}",
+                        "sections": [{
+                            "facts": [
+                                { "name": "🟢 **Status**", "value": "**SUCCESS ✅**" },
+                                { "name": "🔢 **Build**", "value": "**#${env.BUILD_NUMBER}**" },
+                                { "name": "🌿 **Branch / Tag**", "value": "**${env.GIT_BRANCH ?: params.GIT_REF}**" }
+                            ],
+                            "text": "🚀 **Build completed successfully!**"
+                        }]
+                        }' \
+                        \$WEBHOOK_URL
+                        """
+                    }
+                }
+            }
+        }        
+    }   
+}
