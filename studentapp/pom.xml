@@ -33,12 +33,12 @@
     <distributionManagement>
         <repository>
             <id>nexus-releases</id>
-            <url>http://16.113.87.13:8081/repository/maven-releases/</url>
+            <url>http://172.31.36.6:8081/repository/maven-releases/</url>
         </repository>
 
         <snapshotRepository>
             <id>nexus-snapshots</id>
-            <url>http://16.113.87.13:8081/repository/maven-snapshots/</url>
+            <url>http://172.31.36.6:8081/repository/maven-snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
 
@@ -73,6 +73,14 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+
+            <!-- SonarQube Plugin -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>5.5.0.6356</version>
+            </plugin>
+            
         </plugins>
     </build>
 </project>
