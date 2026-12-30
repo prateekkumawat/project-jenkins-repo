@@ -19,6 +19,8 @@ pipeline {
         stage('Containerbuild'){
             steps {
                 script {
+                    echo "Image Tag Parameter: ${params.Image_Tag}"
+                    
                     def imageTag = params.Image_Tag?.trim()
 
                     if (!imageTag) {
