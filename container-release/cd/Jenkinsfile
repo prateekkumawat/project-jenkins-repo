@@ -20,12 +20,14 @@ pipeline {
             steps {
                 script {
                     echo "Image Tag Parameter: ${params.Image_Tag}"
-                    
-                    def imageTag = params.Image_Tag?.trim()
 
-                    if (!imageTag) {
+                    def imageTag = params.Image_Tag.toString().trim()
+
+                    if (!imageTag=='') {
                         error("Image_Tag parameter cannot be empty")
                     }
+
+                    withEnv(["DEPLOY_IMAGE_TAG=${imageTag}"]) {
                     sh '''
                         # Build Compose Project path Directory 
                             set +x
@@ -42,6 +44,7 @@ pipeline {
                         # Verify containers
                             sudo docker-compose -f /opt/app/docker-compose.yaml ps  
                     '''
+                    }
                 } 
             }
         }          
