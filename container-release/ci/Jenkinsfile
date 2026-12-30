@@ -82,6 +82,7 @@ pipeline {
                     ]){
                         sh '''
                            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                           docker build -t prateekkumawat/studentapp:${GitCommitTag} .
                            docker push prateekkumawat/studentapp:${GitCommitTag}
                            echo "Docker Image Pushed in Docker hub Account"
                         '''
