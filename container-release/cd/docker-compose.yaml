@@ -1,0 +1,35 @@
+services:
+  mysql: 
+    container_name: studentappdb 
+    image: mysql:latest  
+    ports:
+    - 3306:3306
+    volumes:
+    - databasevol:/var/lib/mysql/ 
+    environment: 
+      MYSQL_ROOT_PASSWORD: redhat
+      MYSQL_DATABASE: studentdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: redhat
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  appservice: 
+    container_name: appservice
+    image: prateekkumawat/studentapp:${IMAGE_TAG}
+    ports: 
+    - 8080:8080
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/studentdb 
+      SPRING_DATASOURCE_USERNAME: appuser 
+      SPRING_DATASOURCE_PASSWORD: redhat 
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  databasevol:

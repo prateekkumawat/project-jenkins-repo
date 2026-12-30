@@ -25,7 +25,7 @@
     <repositories>
         <repository>
             <id>nexus-public</id>
-            <url>http://16.113.87.13:8081/repository/maven-public/</url>
+            <url>http:172.31.36.6//:8081/repository/maven-public/</url>
         </repository>
     </repositories>
 
