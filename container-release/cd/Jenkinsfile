@@ -28,7 +28,10 @@ pipeline {
                      sudo cp -rvf $WORKSPACE/container-release/cd/docker-compose.yaml /opt/app/
 
                    # compose up 
-                     sudo env IMAGE_TAG=${params.Image_Tag} docker-compose -f /opt/app/docker-compose.yaml up -d   
+                     sudo env IMAGE_TAG='${params.Image_Tag}' docker-compose -f /opt/app/docker-compose.yaml up -d   
+
+                   # Verify containers
+                     sudo docker-compose -f /opt/app/docker-compose.yaml ps  
                 '''
             }
         }          
