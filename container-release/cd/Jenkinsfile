@@ -17,6 +17,12 @@ pipeline {
         }
 
         stage('Containerbuild'){
+            script {
+            def imageTag = params.Image_Tag?.trim()
+
+            if (!imageTag) {
+                error("Image_Tag parameter cannot be empty")
+            }
             steps {
                 sh '''
                    # Build Compose Project path Directory 
@@ -28,7 +34,8 @@ pipeline {
                      sudo cp -rvf $WORKSPACE/container-release/cd/docker-compose.yaml /opt/app/
 
                    # compose up 
-                     sudo env IMAGE_TAG='${params.Image_Tag}' docker-compose -f /opt/app/docker-compose.yaml up -d   
+                     echo "Deploying Image Tag: ${imageTag}"
+                     sudo env IMAGE_TAG='${imageTag}' docker-compose -f /opt/app/docker-compose.yaml up -d   
 
                    # Verify containers
                      sudo docker-compose -f /opt/app/docker-compose.yaml ps  
