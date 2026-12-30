@@ -49,7 +49,8 @@ pipeline {
                             "facts": [
                                 { "name": "🟢 **Status**", "value": "**SUCCESS ✅**" },
                                 { "name": "🔢 **Build**", "value": "**#${env.BUILD_NUMBER}**" },
-                                { "name": "🌿 **Branch / Tag**", "value": "**${env.GIT_BRANCH ?: params.GIT_REF}**" }
+                                { "name": "🌿 **Branch / Tag**", "value": "**${env.GIT_BRANCH ?: params.GIT_REF}**" },
+                                { "name": "🔢 **Image**", "value": "**#prateekkumawat/studentapp:${params.Image_Tag}**" }
                             ],
                             "text": "🚀 **Build completed successfully!**"
                         }]
