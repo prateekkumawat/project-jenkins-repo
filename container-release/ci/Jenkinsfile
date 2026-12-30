@@ -23,7 +23,8 @@ pipeline {
                         returnStdout: true
                     ).trim()
 
-                    echo "Checked out Commit: ${env.GitCommitTag}"  
+                    echo "Checked out Commit: ${env.GitCommitTag}" 
+                }     
             }
         }
  
@@ -84,7 +85,8 @@ pipeline {
                            docker push prateekkumawat/studentapp:${GitCommitTag}
                            echo "Docker Image Pushed in Docker hub Account"
                         '''
-                }
+                    }
+                }    
             }
         }      
         stage ('ScanImage') {
@@ -105,27 +107,28 @@ pipeline {
                 script {
                     withCredentials([string(credentialsId: 'TEAMS_WEBHOOK', variable: 'WEBHOOK_URL')]) {
                         sh """
-                        curl -H 'Content-Type: application/json' \
-                        -d '{
-                        "@type": "MessageCard",
-                        "@context": "http://schema.org/extensions",
-                        "summary": "Jenkins Build",
-                        "themeColor": "00FF00",
-                        "title": "Jenkins Job: ${env.JOB_NAME}",
-                        "sections": [{
-                            "facts": [
-                                { "name": "🟢 **Status**", "value": "**SUCCESS ✅**" },
-                                { "name": "🔢 **Build**", "value": "**#${env.BUILD_NUMBER}**" },
-                                { "name": "🌿 **Branch / Tag**", "value": "**${env.GIT_BRANCH ?: params.GIT_REF}**" }
-                            ],
-                            "text": "🚀 **Build completed successfully!**"
-                        }]
-                        }' \
-                        \$WEBHOOK_URL
+                            curl -H 'Content-Type: application/json' \
+                            -d '{
+                                "@type": "MessageCard",
+                                "@context": "http://schema.org/extensions",
+                                "summary": "Jenkins Build",
+                                "themeColor": "00FF00",
+                                "title": "Jenkins Job: ${env.JOB_NAME}",
+                                "sections": [{
+                                    "facts": [
+                                        { "name": "🟢 **Status**", "value": "**SUCCESS ✅**" },
+                                        { "name": "🔢 **Build**", "value": "**#${env.BUILD_NUMBER}**" },
+                                        { "name": "🌿 **Branch / Tag**", "value": "**${env.GIT_BRANCH ?: params.GIT_REF}**" }
+                                    ],
+                                    "text": "🚀 **Build completed successfully!**"
+                                }]
+                            }' \
+                            \$WEBHOOK_URL
                         """
                     }
                 }
             }
+
         }        
     }   
 }
