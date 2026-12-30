@@ -8,8 +8,8 @@ pipeline {
     }
     parameters {
         string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
-        booleanParam(name: 'SONAR', defaultValue: false, description: 'Sonar Qube Analysis Check')
-        booleanParam(name: 'SCAN', defaultValue: false, description: 'Trivy Image Scan')
+        booleanParam(name: 'SONAR', defaultValue: true, description: 'Sonar Qube Analysis Check')
+        booleanParam(name: 'SCAN', defaultValue: true, description: 'Trivy Image Scan')
     }
 
     stages {
